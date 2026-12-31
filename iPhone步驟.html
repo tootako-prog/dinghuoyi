@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>訂貨易 iPhone 步驟</title>
+<style>body{font:16px/1.7 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;max-width:680px;margin:auto;padding:20px;color:#222}h1{color:#d9431a}h2{margin-top:32px;border-bottom:2px solid #ff6a3d}code{background:#f3ece8;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}li{margin:6px 0}.w{background:#fff1ec;border-radius:10px;padding:12px 16px}</style>
+<h1>訂貨易 iPhone 步驟</h1>
+<p class="w">請先完成 <code>安裝步驟.html</code> 的第 1 到 5 步，包括填好 <code>www/config.js</code>。不然 app 打開後連不到資料庫。</p>
+<h2>方法 A：有 Mac，先裝到自己的 iPhone</h2><ol>
+<li>從 Mac App Store 安裝 Xcode 26 或以上，從 nodejs.org 安裝 Node.js 22 或以上。</li>
+<li>打開「終端機」，輸入 <code>cd </code>（後面留一個空格），把 <code>dinghuoyi</code> 資料夾拖進去，按 Enter。</li>
+<li>依次輸入：<br><code>npm install</code><br><code>npx cap sync ios</code><br><code>npx cap open ios</code></li>
+<li>在 Xcode 左邊點 App &gt; Signing &amp; Capabilities，Team 選您的 Apple 帳戶。</li>
+<li>Bundle Identifier 改成只屬於您的名稱，例如 <code>com.您的公司英文名.dinghuoyi</code>。</li>
+<li>用線接上 iPhone，在上方選您的手機，按 ▶。手機要依提示打開「開發者模式」並信任您的帳戶。</li></ol>
+<p>免費 Apple 帳戶也可以這樣試裝，但只限自己測試，app 過幾天會失效，要重新安裝。</p>
+<h2>方法 B：沒有 Mac，用 GitHub 送到 TestFlight</h2>
+<p>需要付費的 Apple Developer Program。</p><ol>
+<li>到 developer.apple.com 加入 Apple Developer Program，等審核通過。</li>
+<li>在 Certificates, Identifiers &amp; Profiles &gt; Identifiers 新增 App ID，Bundle ID 自訂，例如 <code>com.您的公司英文名.dinghuoyi</code>。</li>
+<li>在 App Store Connect 按「+」新增 App，選剛才的 Bundle ID。名稱若已被別人使用，要換一個。</li>
+<li>在「使用者與存取權限」&gt;「整合」&gt; App Store Connect API 產生金鑰，權限選「管理」（Admin）。下載 <code>.p8</code> 檔，只能下載一次。</li>
+<li>到 GitHub 的 Settings &gt; Secrets and variables &gt; Actions，在 Secrets 新增：<ul><li><code>APPLE_TEAM_ID</code>：Team ID</li><li><code>APPLE_KEY_ID</code>：金鑰 ID</li><li><code>APPLE_ISSUER_ID</code>：Issuer ID</li><li><code>APPLE_KEY_P8</code>：用記事本打開 .p8，貼上全部內容</li></ul>在旁邊的 Variables 新增 <code>IOS_BUNDLE_ID</code>：您的 Bundle ID。</li>
+<li>到 Actions &gt;「製作 iPhone 版」&gt; Run workflow，勾選上傳到 TestFlight。</li>
+<li>成功後，在 App Store Connect 的 TestFlight 加入測試的人。他們在 iPhone 安裝 TestFlight 就能下載訂貨易。</li></ol>
+<p class="w"><b>.p8 金鑰等同您的 Apple 開發者權限。</b>只放在 GitHub Secrets，不要傳給別人，也不要放進程式資料夾。</p>
+<h2>上架 App Store 前</h2><ul>
+<li>準備隱私權政策網址、客服網址、app 截圖和說明。</li>
+<li>填寫 App 隱私權資料。這個 app 會收集電郵、公司名、地址、電話、訂單和客服訊息。</li>
+<li>提供一組審核人員可用的測試帳號，並放好真實商品。</li>
+<li>Apple 可能會拒絕功能太像網頁的 app。建議上架前請開發者加入推送通知等手機功能。</li></ul></html>

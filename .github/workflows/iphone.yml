@@ -1,0 +1,42 @@
+name: 製作 iPhone 版
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 編譯後上傳到 TestFlight（要先設定 Apple 金鑰）
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-26
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+      ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+      BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || 'com.dinghuoyi.app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx cap sync ios
+      - name: 編譯
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive
+      - name: 簽署並上傳 TestFlight
+        if: ${{ inputs.upload }}
+        env:
+          KEY_P8: ${{ secrets.APPLE_KEY_P8 }}
+        run: |
+          test -n "$KEY_P8" && test -n "$TEAM_ID" && test -n "$KEY_ID" && test -n "$ISSUER_ID" || { echo "::error::請先設定四個 Apple 金鑰"; exit 1; }
+          printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          sed "s/TEAM_ID/$TEAM_ID/" ios/ExportOptions.plist > "$RUNNER_TEMP/Export.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportPath "$RUNNER_TEMP/out" \
+            -exportOptionsPlist "$RUNNER_TEMP/Export.plist" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+          rm -f "$RUNNER_TEMP/AuthKey.p8"

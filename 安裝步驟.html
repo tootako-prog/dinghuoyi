@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>訂貨易 安裝步驟</title>
+<style>body{font:16px/1.7 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;max-width:680px;margin:auto;padding:20px;color:#222}h1{color:#d9431a}h2{margin-top:32px;border-bottom:2px solid #ff6a3d}code{background:#f3ece8;padding:1px 5px;border-radius:4px}li{margin:6px 0}.w{background:#fff1ec;border-radius:10px;padding:12px 16px}</style>
+<h1>訂貨易 安裝步驟</h1>
+<p class="w"><b>請用電腦做。</b>需要兩個免費帳號：Supabase（放資料）和 GitHub（放 app）。網站的按鈕名稱可能會更新，找不到時請找意思相近的。</p>
+<h2>1. 建立資料庫（Supabase）</h2><ol>
+<li>到 supabase.com 註冊，按 New project，名稱填 <code>dinghuoyi</code>，設定資料庫密碼並保存好。</li>
+<li>打開 SQL Editor，把 <code>database/schema.sql</code> 的全部內容貼上，按 Run。只需執行一次。</li>
+<li>到 Authentication 的 Email 登入設定，先關閉 <b>Confirm email</b>。原因見最後的「正式開放前」。</li>
+<li>到 Project Settings，抄下 <b>Project URL</b> 和 <b>publishable key</b>（舊版叫 anon key）。</li></ol>
+<p class="w"><b>不要</b>使用名稱有 secret 或 service_role 的金鑰。那種金鑰可以看到全部客戶資料，不能放進 app。</p>
+<h2>2. 填寫設定</h2><p>用記事本打開 <code>www/config.js</code>，把 Project URL 和 publishable key 貼進引號裡。<code>siteUrl</code> 填第 3 步的網址：<code>https://您的GitHub帳號.github.io/dinghuoyi/</code></p>
+<h2>3. 上傳到 GitHub</h2><ol>
+<li>到 github.com 註冊，按 New repository，名稱填 <code>dinghuoyi</code>，選 Public。</li>
+<li>到 Settings &gt; Pages，Source 選 <b>GitHub Actions</b>。</li>
+<li>回到 Code，按 uploading an existing file，把解壓縮後資料夾<b>裡面</b>的全部檔案和資料夾拖進去，按 Commit changes。</li>
+<li>確認清單裡有 <code>.github</code> 資料夾。Mac 會隱藏它，按 Command + Shift + 句號 就會顯示。</li>
+<li>到 Actions 分頁等綠色勾勾。沒有自動開始的話，點「製作訂貨易」再按 Run workflow。</li></ol>
+<h2>4. 登記網址</h2><p>回到 Supabase 的 Authentication &gt; URL Configuration，Site URL 和 Redirect URLs 都填第 3 步的網址。</p>
+<h2>5. 設定管理員</h2><ol><li>打開網址，用您自己的電郵註冊，密碼要難猜。</li><li>把 <code>database/make-admin.sql</code> 裡的電郵改成您的，貼到 SQL Editor 按 Run。</li><li>登出再登入，就會看到後台。</li></ol>
+<h2>6. 裝到手機</h2><ul>
+<li><b>iPhone（最簡單）：</b>用 Safari 打開網址 &gt; 分享 &gt; 加入主畫面。</li>
+<li><b>iPhone 正式程式：</b>看 <code>iPhone步驟.html</code>。</li>
+<li><b>Android（最簡單）：</b>用 Chrome 打開網址 &gt; 選單 &gt; 安裝應用程式或加到主畫面。</li>
+<li><b>Android 安裝檔：</b>在 GitHub 的 Actions 點最新一次結果，下載 <code>dinghuoyi-android</code>，解壓縮得到 <code>dinghuoyi.apk</code>。手機要允許安裝未知來源的 app。這是測試用安裝檔，不能上架 Google Play。</li></ul>
+<h2>正式開放給客戶前</h2><ul>
+<li><b>寄信服務：</b>Supabase 內建寄信只會寄給專案成員，每小時 2 封。要讓客戶使用「忘記密碼」，請先在 Authentication 設定自己的 SMTP 寄信服務，然後重新打開 Confirm email。</li>
+<li><b>免費方案會暫停：</b>資料庫一星期太少人使用會被暫停。正式營運請考慮付費方案，並確認備份。</li>
+<li><b>上架商店：</b>App Store 和 Google Play 都需要開發者帳號、正式簽署和隱私權政策。請把整個資料夾交給開發者，裡面已有 Capacitor 設定，原始碼在 <code>src/main.js</code>。</li>
+<li>GitHub 選 Public 時，任何人都看得到程式碼，但看不到資料庫內容。</li></ul></html>
